@@ -1,6 +1,6 @@
 'use strict';
 /**
- * run.sh guide <showcase> [--template <name>] [--images <image template>] [--html]
+ * run.sh guide <showcase> [--template <name>] [--images <image template>] [--html] [--compact]
  *
  * Builds output/<showcase>/<showcase>-guide.pdf from the module's Markdown files, as the showcase's "guide" describes:
  *
@@ -22,6 +22,8 @@
  * as they are, the guide gets the short version).
  *
  * --html also writes the HTML next to the PDF (to look at it in a browser while changing a template).
+ * --compact embeds the images as JPEG (1400 px wide) for a much smaller file, written to
+ * output/<showcase>/release/<showcase>-guide.pdf (for a GitHub release; the export command links to it).
  */
 const fs = require('fs');
 const path = require('path');
@@ -29,6 +31,7 @@ const { pathToFileURL } = require('url');
 const { chromium } = require('playwright');
 const { marked } = require('marked');
 const common = require('../lib/common.cjs');
+const { converter } = require('../lib/convert.cjs');
 
 const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const slug = (text) => String(text).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
@@ -182,14 +185,25 @@ function postProcess(included) {
 }
 
 async function main() {
-    const args = common.parseArgs(process.argv.slice(2), ['html']);
+    const args = common.parseArgs(process.argv.slice(2), ['html', 'compact']);
     const showcase = common.loadShowcase(args._[0]);
     const guide = showcase.guide;
     if (!guide || !guide.sections) {
         common.fail('the showcase has no "guide" with "sections"');
     }
     const template = loadGuideTemplate(args.template || guide.template || 'default');
-    const images = imageSet(showcase, args.images || guide.images || showcase.template || 'caption-card');
+    const setName = args.images || guide.images || showcase.template || 'caption-card';
+    const images = imageSet(showcase, setName);
+    const browser = await chromium.launch();
+    if (args.compact) {
+        const convert = await converter(browser);
+        for (const image of Object.values(images)) {
+            const dest = path.join(showcase.outDir, 'release', 'images', setName, `${image.id}.jpg`);
+            await convert(path.join(showcase.outDir, image.file), dest, { width: 1400, type: 'jpeg', quality: 0.84, background: '#ffffff' });
+            image.src = pathToFileURL(dest).href;
+        }
+        await convert.close();
+    }
     const { html: sections, included } = renderSections(showcase, guide, images, template);
     const brand = { ...(template.brand || {}), ...(showcase.brand || {}), ...(guide.brand || {}) };
     const vars = Object.entries(brand).map(([k, v]) => `--${k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase())}: ${v};`).join(' ');
@@ -201,9 +215,8 @@ async function main() {
         @page { @bottom-left { content: ${JSON.stringify(guide.title || showcase.title)}; } }</style></head>
         <body>${sections}</body></html>`;
 
-    const outFile = path.join(showcase.outDir, `${showcase.name}-guide.pdf`);
-    fs.mkdirSync(showcase.outDir, { recursive: true });
-    const browser = await chromium.launch();
+    const outFile = path.join(showcase.outDir, ...(args.compact ? ['release'] : []), `${showcase.name}-guide.pdf`);
+    fs.mkdirSync(path.dirname(outFile), { recursive: true });
     try {
         const page = await browser.newPage();
         // file:// base: write the HTML to a file so relative images in the docs load

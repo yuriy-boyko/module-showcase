@@ -1,10 +1,10 @@
 'use strict';
 /**
- * run.sh preview <showcase> [--pages 1-4] [--dpi 60] [--sheet]
+ * run.sh preview <showcase> [--pages 1-4] [--dpi 60] [--sheet] [--compact]
  *
  * Renders the pages of output/<showcase>/<showcase>-guide.pdf to output/<showcase>/preview/page-NN.png with pdf.js
  * in Chromium (no PDF tools needed on the machine), to check a guide without opening it. --sheet also writes
- * contact-sheet.png with all rendered pages side by side.
+ * contact-sheet.png with all rendered pages side by side. --compact previews the release PDF (guide --compact).
  */
 const fs = require('fs');
 const path = require('path');
@@ -13,9 +13,9 @@ const { chromium } = require('playwright');
 const common = require('../lib/common.cjs');
 
 async function main() {
-    const args = common.parseArgs(process.argv.slice(2), ['sheet']);
+    const args = common.parseArgs(process.argv.slice(2), ['sheet', 'compact']);
     const showcase = common.loadShowcase(args._[0]);
-    const pdf = path.join(showcase.outDir, `${showcase.name}-guide.pdf`);
+    const pdf = path.join(showcase.outDir, ...(args.compact ? ['release'] : []), `${showcase.name}-guide.pdf`);
     if (!fs.existsSync(pdf)) {
         common.fail(`no guide yet: run "run.sh guide ${showcase.name}" first`);
     }

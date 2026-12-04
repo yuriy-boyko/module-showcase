@@ -66,6 +66,11 @@
             }
         }
     ],
+    "export": {
+        "images": "browser-frame",
+        "first": "storefront",
+        "inline": 2
+    },
     "guide": {
         "template": "default",
         "subtitle": "What the guide covers",

@@ -2,7 +2,8 @@
 # Showcase images and PDF guides for Magento modules.
 #
 #   ./run.sh images <showcase> [--template <name>] [--only <id,id>] [--no-capture]
-#   ./run.sh guide  <showcase> [--template <name>] [--images <template>]
+#   ./run.sh guide  <showcase> [--template <name>] [--images <template>] [--compact]
+#   ./run.sh export <showcase> [--images <template>] [--dry-run]   images + README section in the module
 #   ./run.sh preview <showcase> [--pages 1-4] [--dpi 60]
 #   ./run.sh templates
 #
@@ -29,7 +30,8 @@ command="${1:-}"; shift || true
 case "$command" in
     images) exec node "$here/scripts/images.cjs" "$@" ;;
     guide) exec node "$here/scripts/guide.cjs" "$@" ;;
+    export) exec node "$here/scripts/export.cjs" "$@" ;;
     preview) exec node "$here/scripts/preview.cjs" "$@" ;;
     templates) exec node "$here/scripts/templates.cjs" "$@" ;;
-    *) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
+    *) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

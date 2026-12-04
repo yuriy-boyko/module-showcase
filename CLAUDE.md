@@ -39,6 +39,8 @@ This folder is a public git repository (`git@github.com:yuriy-boyko/module-showc
 ./run.sh guide <showcase>                            # PDF guide (needs the images first)
 ./run.sh guide <showcase> --images split --html      # other image set; keep the HTML too
 ./run.sh preview <showcase> --sheet                  # PDF pages as PNG + contact sheet
+./run.sh guide <showcase> --compact                  # small PDF for a GitHub release (output/<showcase>/release/)
+./run.sh export <showcase>                           # web images + README section + .gitattributes in the module
 ```
 
 - The store must be running and the module installed, with any demo content the showcase captures.
@@ -60,6 +62,8 @@ lib/render.cjs               opens a template page, calls render(data), screensh
 scripts/images.cjs           capture + render every image of a showcase, writes manifest.json per image set
 scripts/guide.cjs            Markdown docs -> HTML -> PDF (cover, contents, chapters, feature tour)
 scripts/preview.cjs          PDF pages -> PNG with pdf.js in Chromium
+scripts/export.cjs           images + README section into the module (for its GitHub page)
+lib/convert.cjs              resize / re-encode images (WebP, JPEG) with Chromium's canvas
 scripts/templates.cjs        lists templates
 templates/<name>/            image templates: template.json + one HTML page per kind
 templates/_shared/           base.css (added to every template) and helpers.js (esc, icons, brand colours)
@@ -83,6 +87,17 @@ output/<showcase>/           captures/, images/<template>/, <showcase>-guide.pdf
   (two captures = a pair, e.g. two themes or stores, each with a `label`); `template` / `templateOptions` per image.
 - `guide`: `template`, `subtitle`, `images` (which image set the PDF uses), `sections[]` of
   `cover` (`image`), `toc`, `markdown` (`file`, `title`, `skip` = h2 titles to leave out, `replace` = {h2 title: shorter Markdown} for the guide only), `gallery` (`title`, `images`).
+
+- `export` (for `run.sh export`): `images` (image set, e.g. `browser-frame`), `dir` (default `docs/images`), `first`
+  (the large top image), `list` (ids and order), `inline` (images shown before "More screenshots", default 2),
+  `width`/`format`/`quality` (default 1600 px WebP 0.82), `readme`, `guide` (PDF link; default the "latest release"
+  download of `<showcase>-guide.pdf` on the module's GitHub repo, from its `origin` remote; `false` for none).
+
+**Module README export.** `run.sh export` writes web-sized images into the module and a generated block between
+`<!-- showcase:start -->` and `<!-- showcase:end -->` in its README (added before the first `---`/`## ` when missing),
+and `/<dir> export-ignore` to its `.gitattributes` so Composer archives don't ship the images. It commits nothing:
+the module's git diff is reviewed and committed in the module repo. The PDF is not committed to the module: build it
+with `guide --compact` (JPEG images, a few MB) and attach it to a GitHub release as `<showcase>-guide.pdf`.
 
 Capture options (see the comment at the top of `lib/capture.cjs`): `url` (relative to `SHOWCASE_BASE_URL`, or
 `base` for another host, `admin:` prefix for admin paths), `admin: true`, `viewport`, `scale`, `mobile`, `steps[]`
