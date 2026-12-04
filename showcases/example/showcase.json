@@ -1,0 +1,82 @@
+{
+    "title": "Example Module",
+    "module": "../../../example-module",
+    "template": "caption-card",
+    "badge": "Hyvä + Luma|ready",
+    "vars": {
+        "pageId": { "exec": "echo 2" }
+    },
+    "captureDefaults": {
+        "viewport": { "width": 1280, "height": 900 },
+        "scale": 2
+    },
+    "images": [
+        {
+            "id": "overview",
+            "kind": "overview",
+            "title": "One sentence on what the module does",
+            "subtitle": "A second line for who it is for",
+            "highlights": [
+                { "icon": "layers", "text": "First strong point" },
+                { "icon": "eye", "text": "Second strong point" },
+                { "icon": "palette", "text": "Third strong point" }
+            ],
+            "features": ["Feature one", "Feature two", "Feature three", "Feature four", "Feature five", "Feature six"]
+        },
+        {
+            "id": "storefront",
+            "title": "A short benefit, about 50 characters",
+            "label": "Storefront",
+            "bullets": ["First detail", "Second detail", "Third detail"],
+            "capture": { "url": "/some-page", "selector": ".some-block", "nth": 0, "padding": 32 }
+        },
+        {
+            "id": "phone",
+            "title": "How it looks on a phone",
+            "label": "Mobile",
+            "bullets": ["First detail", "Second detail", "Third detail"],
+            "capture": { "url": "/some-page", "viewport": { "width": 390, "height": 844 }, "mobile": true, "scale": 3 }
+        },
+        {
+            "id": "two-stores",
+            "title": "The same block in two stores",
+            "label": "Themes",
+            "bullets": ["First detail", "Second detail", "Third detail"],
+            "capture": [
+                { "url": "/some-page", "selector": ".some-block", "padding": 24, "label": "Store one" },
+                { "base": "${STORE2_BASE_URL}", "url": "/some-page", "selector": ".some-block", "padding": 24, "label": "Store two" }
+            ]
+        },
+        {
+            "id": "admin",
+            "title": "Configured in the admin",
+            "label": "Admin",
+            "bullets": ["First detail", "Second detail", "Third detail"],
+            "capture": {
+                "admin": true,
+                "viewport": { "width": 1440, "height": 1000 },
+                "steps": [
+                    { "goto": "admin:" },
+                    { "follow": "a[href*='/cms/page/']" },
+                    { "follow": "a[href*='/cms/page/edit/page_id/']", "replace": ["page_id/\\d+", "page_id/${pageId}"] },
+                    { "waitFor": "[data-index=content] .fieldset-wrapper-title" }
+                ],
+                "selector": ".page-content",
+                "maxHeight": 1000
+            }
+        }
+    ],
+    "guide": {
+        "template": "default",
+        "subtitle": "What the guide covers",
+        "images": "caption-card",
+        "sections": [
+            { "type": "cover", "image": "overview" },
+            { "type": "toc" },
+            { "type": "markdown", "file": "README.md", "title": "Guide", "skip": ["Changelog"],
+              "replace": { "Some long section": "A shorter text for the guide only." } },
+            { "type": "gallery", "title": "Feature tour", "images": ["storefront", "phone", "two-stores", "admin"] },
+            { "type": "markdown", "file": "CHANGELOG.md", "title": "Changelog" }
+        ]
+    }
+}

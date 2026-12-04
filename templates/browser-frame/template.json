@@ -1,0 +1,10 @@
+{
+    "description": "Neutral background, the screenshot in a browser window (or a phone) with the page address, and the caption below. Minimal, documentation style. Shots only.",
+    "size": {
+        "width": 1280,
+        "height": 800
+    },
+    "kinds": {
+        "shot": "shot.html"
+    }
+}

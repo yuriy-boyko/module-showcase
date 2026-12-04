@@ -1,0 +1,85 @@
+/* Guide template "default". Brand colours arrive as custom properties (--page, --text, --primary, ...). */
+/* page footer: the script adds @bottom-left { content: "<guide title>" } */
+@page {
+    size: A4;
+    margin: 20mm 18mm 18mm;
+    @bottom-left { color: var(--muted); font-family: 'Inter', 'DejaVu Sans', sans-serif; font-size: 7.5pt; }
+    @bottom-right { color: #6b7280; content: counter(page) " / " counter(pages); font-family: 'Inter', 'DejaVu Sans', sans-serif; font-size: 7.5pt; }
+}
+@page :first {
+    margin: 0;
+    @bottom-left { content: none; }
+    @bottom-right { content: none; }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { color: var(--text); font-family: 'Inter', 'DejaVu Sans', sans-serif; font-size: 10pt; line-height: 1.55; margin: 0; }
+
+/* cover */
+.cover {
+    background-color: var(--page);
+    background-image: radial-gradient(var(--dots) .5mm, transparent .6mm);
+    background-size: 6mm 6mm;
+    break-after: page;
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    height: 297mm;
+    overflow: hidden;
+    padding: 30mm 22mm 0;
+    width: 210mm;
+}
+.cover .kicker {
+    align-self: flex-start; align-items: center; background: var(--surface-dim); border-radius: 999px; color: var(--muted);
+    display: inline-flex; font-size: 9.5pt; font-weight: 600; gap: 2.5mm; margin: 0; padding: 1.6mm 4.5mm;
+}
+.cover .kicker::before { background: var(--accent); border-radius: .6mm; content: ''; height: 2.2mm; width: 2.2mm; }
+.cover h1 { font-size: 40pt; font-weight: 800; letter-spacing: -.03em; line-height: 1.05; margin: 8mm 0 0; }
+.cover .subtitle { color: var(--muted); font-size: 15pt; font-weight: 400; line-height: 1.4; margin: 5mm 0 0; max-width: 150mm; }
+.cover .meta { border-top: 1px solid var(--line); color: var(--muted); font-size: 9pt; margin: 9mm 0 0; padding-top: 4mm; }
+.cover-image {
+    background: var(--surface); border: 1px solid var(--line); border-bottom: 0; border-radius: 4mm 4mm 0 0;
+    box-shadow: 0 2mm 8mm rgba(16, 24, 40, .08); margin-top: auto; padding: 3mm 3mm 0; width: 100%;
+}
+
+/* contents */
+.toc { break-after: page; }
+.toc h1, .chapter-title { color: var(--text); font-size: 24pt; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; margin: 0 0 8mm; }
+.toc h1::before, .chapter-title::before { background: var(--accent); border-radius: .8mm; content: ''; display: block; height: 1.6mm; margin-bottom: 4mm; width: 12mm; }
+.toc-list { counter-reset: chapter; list-style: none; margin: 0; padding: 0; }
+.toc-list > li { border-top: 1px solid var(--line); counter-increment: chapter; font-size: 12pt; font-weight: 700; padding: 4mm 0; }
+.toc-list > li::before { color: var(--primary); content: counter(chapter, decimal-leading-zero); display: inline-block; font-weight: 800; width: 11mm; }
+.toc-list ol { columns: 2; column-gap: 10mm; list-style: none; margin: 2mm 0 0 11mm; padding: 0; }
+.toc-list ol li { break-inside: avoid; font-size: 9.5pt; font-weight: 400; padding: .8mm 0; }
+.toc a { color: inherit; text-decoration: none; }
+
+/* chapters */
+.chapter { break-before: page; }
+.markdown-body h2 { border-bottom: 1px solid var(--line); color: var(--text); font-size: 15pt; font-weight: 700; letter-spacing: -.01em; margin: 9mm 0 3mm; padding-bottom: 1.5mm; break-after: avoid; }
+.markdown-body h3 { color: var(--primary); font-size: 11.5pt; font-weight: 700; margin: 6mm 0 2mm; break-after: avoid; }
+.markdown-body > :first-child { margin-top: 0; }
+.markdown-body p, .markdown-body ul, .markdown-body ol { margin: 0 0 3mm; }
+.markdown-body li { margin: 0 0 1mm; }
+.markdown-body a { color: var(--primary); text-decoration: none; }
+.markdown-body strong { font-weight: 700; }
+.markdown-body code { background: var(--surface-dim); border-radius: 1mm; font-family: 'DejaVu Sans Mono', monospace; font-size: 8.5pt; padding: .3mm 1.2mm; }
+.markdown-body pre { background: var(--ink); border-radius: 2mm; break-inside: avoid; color: #f1f3f6; margin: 0 0 4mm; padding: 4mm 5mm; white-space: pre-wrap; }
+.markdown-body pre code { background: none; color: inherit; font-size: 8pt; padding: 0; }
+.markdown-body table { border-collapse: collapse; font-size: 8.8pt; margin: 0 0 5mm; width: 100%; }
+.markdown-body th { background: var(--surface-dim); color: var(--text); font-weight: 700; text-align: left; }
+.markdown-body th, .markdown-body td { border-bottom: 1px solid var(--line); padding: 2mm 2.5mm; vertical-align: top; }
+.markdown-body tr { break-inside: avoid; }
+.markdown-body blockquote { border-left: 3px solid var(--primary); color: var(--muted); margin: 0 0 4mm; padding: 1mm 0 1mm 4mm; }
+.markdown-body img { max-width: 100%; }
+
+/* feature tour: two images per page */
+.gallery .intro { color: var(--muted); font-size: 11pt; margin: -4mm 0 6mm; }
+.figures { display: block; }
+.shot { break-inside: avoid; margin: 0 0 7mm; }
+.shot img { border: 1px solid var(--line); border-radius: 2mm; display: block; margin: 0 auto; max-height: 96mm; max-width: 100%; }
+.shot figcaption { margin: 3mm auto 0; max-width: 150mm; text-align: center; }
+.shot figcaption strong { display: block; font-size: 10.5pt; }
+.shot figcaption ul { color: var(--muted); font-size: 9pt; list-style: none; margin: 1mm 0 0; padding: 0; }
+.shot figcaption li { display: inline; }
+.shot figcaption li + li::before { color: var(--primary); content: ' · '; font-weight: 700; }

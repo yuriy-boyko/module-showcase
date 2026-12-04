@@ -1,0 +1,69 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+    body { align-items: center; display: flex; flex-direction: column; justify-content: center; padding: 40px 90px; }
+    .window {
+        background: #ffffff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 14px 36px rgba(16, 24, 40, .09);
+        display: flex;
+        flex-direction: column;
+        max-width: 100%;
+        overflow: hidden;
+    }
+    .bar { align-items: center; background: var(--surface-dim); border-bottom: 1px solid var(--line); display: flex; gap: 8px; height: 42px; padding: 0 16px; }
+    .dot { border-radius: 50%; height: 11px; width: 11px; }
+    .dot:nth-child(1) { background: #ff5f57; }
+    .dot:nth-child(2) { background: #febc2e; }
+    .dot:nth-child(3) { background: #28c840; }
+    .address {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        color: var(--muted);
+        flex: 1;
+        font-size: 13px;
+        line-height: 18px;
+        min-height: 30px;
+        margin: 0 60px 0 22px;
+        overflow: hidden;
+        padding: 5px 12px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .window img { max-height: 540px; object-fit: cover; object-position: top; width: 100%; }
+        .phones { display: flex; gap: 40px; }
+    .caption { align-items: center; display: flex; flex-direction: column; padding-top: 30px; text-align: center; }
+    .caption h1 { margin-top: 14px; }
+    .stack { display: flex; flex-direction: column; gap: 22px; align-items: center; }
+    .stack .window img { max-height: 250px; }
+    h1 { color: var(--text); font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+    p { color: var(--muted); font-size: 18px; line-height: 1.45; margin-top: 8px; }
+</style>
+<script src="../_shared/helpers.js"></script>
+<script>
+    function render(data) {
+        const { esc, applyBrand } = window.Showcase;
+        applyBrand(data.brand);
+        const images = data.images;
+        let stage = '';
+        if (images.length && images.every((i) => i.portrait)) {
+            stage = `<div class="phones">${images.map((i) => `<div class="phone-frame" style="height:560px"><img src="${i.src}" alt=""></div>`).join('')}</div>`;
+        } else if (images.length) {
+            // one window per screenshot (two are stacked, each labelled in its address bar); the bar shows no URL
+            const win = (image, max) => `<div class="window" style="width:${Math.min(max, Math.max(640, image.width))}px">
+                <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+                <span class="address">${esc(image.label)}</span></div>
+                <img src="${image.src}" alt=""></div>`;
+            stage = images.length > 1 ? `<div class="stack">${images.map((i) => win(i, 900)).join('')}</div>` : win(images[0], 1100);
+        }
+        document.body.className = 'dots';
+        document.body.innerHTML = `${stage}<div class="caption">${data.label ? `<span class="chip">${esc(data.label)}</span>` : ''}<h1 class="balance">${esc(data.title)}</h1>${data.subtitle ? `<p class="balance">${esc(data.subtitle)}</p>` : ''}</div>`;
+    }
+</script>
+</head>
+<body></body>
+</html>

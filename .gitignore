@@ -1,0 +1,7 @@
+# Local only: never commit (see CLAUDE.md, "Repository")
+local.env
+CLAUDE.local.md
+output/
+node_modules/
+showcases/*
+!showcases/example/

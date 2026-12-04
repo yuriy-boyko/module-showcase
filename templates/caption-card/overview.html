@@ -1,0 +1,38 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+    body { display: flex; flex-direction: column; padding: 44px 56px 48px; }
+    .top { align-items: center; display: flex; justify-content: space-between; }
+    h1 { color: var(--text); font-size: 46px; font-weight: 800; letter-spacing: -.03em; line-height: 1.06; margin-top: 26px; }
+    .subtitle { color: var(--muted); font-size: 20px; line-height: 1.4; margin-top: 10px; }
+    .highlights { display: grid; gap: 16px; grid-template-columns: repeat(3, 1fr); margin-top: 36px; }
+    .highlight { align-items: center; border-radius: 16px; display: flex; gap: 14px; padding: 18px 18px; }
+    .highlight span:last-child { color: var(--text); font-size: 16px; font-weight: 600; line-height: 1.3; }
+    .features { border-radius: 16px; display: flex; flex: 1; flex-direction: column; margin-top: 16px; padding: 28px 32px; }
+    h2 { color: var(--text); font-size: 15px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .features ul { align-content: space-evenly; column-gap: 24px; display: grid; flex: 1; grid-auto-flow: column; grid-template-columns: repeat(3, 1fr); margin-top: 14px; row-gap: 12px; }
+    .features li { align-items: flex-start; color: var(--text); display: flex; font-size: 16px; gap: 9px; line-height: 1.35; }
+    .features li svg { color: var(--primary); flex: none; margin-top: 1px; }
+</style>
+<script src="../_shared/helpers.js"></script>
+<script>
+    function render(data) {
+        const { esc, icon, applyBrand } = window.Showcase;
+        applyBrand(data.brand);
+        document.body.className = 'dots';
+        const rows = Math.ceil(data.features.length / 3);
+        const badge = String(data.badge || '').split('|').filter(Boolean).join(' · ');
+        document.body.innerHTML = `
+            <div class="top"><span class="chip">${esc(data.module.package || data.module.title)}</span>${badge ? `<span class="pill">${esc(badge)}</span>` : ''}</div>
+            <h1 class="balance">${esc(data.title)}</h1>
+            ${data.subtitle ? `<p class="subtitle balance">${esc(data.subtitle)}</p>` : ''}
+            <div class="highlights">${data.highlights.map((h) => `<div class="highlight surface"><span class="tonal-icon" style="width:44px;height:44px">${icon(h.icon, 22, 2)}</span><span>${esc(h.text)}</span></div>`).join('')}</div>
+            <div class="features surface"><h2>${esc(data.featuresTitle || 'Features')}</h2>
+                <ul style="grid-template-rows:repeat(${rows}, auto)">${data.features.map((f) => `<li>${icon('check', 18, 2.4)}<span>${esc(f)}</span></li>`).join('')}</ul></div>`;
+    }
+</script>
+</head>
+<body></body>
+</html>

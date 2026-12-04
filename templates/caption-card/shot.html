@@ -1,0 +1,67 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+    body { display: flex; flex-direction: column; padding: 40px 56px 0; }
+    .top { align-items: center; display: flex; justify-content: space-between; }
+    .module { color: var(--muted); font-size: 13px; font-weight: 600; }
+    h1 { color: var(--text); font-size: 31px; font-weight: 700; letter-spacing: -.02em; line-height: 1.18; margin-top: 22px; max-width: 760px; }
+    .subtitle { color: var(--muted); font-size: 17px; line-height: 1.45; margin-top: 8px; max-width: 720px; }
+    .card {
+        border-bottom: 0;
+        border-radius: 18px 18px 0 0;
+        display: flex;
+        flex: 1;
+        justify-content: center;
+        margin-top: 26px;
+        min-height: 0;
+        overflow: hidden;
+        padding: 16px 16px 0;
+    }
+    .card.tonal { background: var(--surface-dim); padding-top: 26px; }
+    .shot { border: 1px solid var(--line); border-bottom: 0; border-radius: 10px 10px 0 0; display: block; height: 100%; object-fit: cover; object-position: top center; width: 100%; }
+    .shot.contain { align-self: flex-start; border-bottom: 1px solid var(--line); border-radius: 10px; height: auto; max-height: calc(100% - 16px); max-width: 100%; object-fit: contain; width: auto; }
+    .phone-frame { height: calc(100% - 8px); }
+    .phones { display: flex; gap: 36px; height: 100%; justify-content: center; }
+    .pair { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; height: 100%; width: 100%; }
+    .pair.rows { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; padding-bottom: 16px; }
+    .pair figure { display: flex; flex-direction: column; margin: 0; min-height: 0; position: relative; }
+    .pair img { border: 1px solid var(--line); border-radius: 10px; flex: 1; min-height: 0; object-fit: cover; object-position: top; width: 100%; }
+    .pair.rows img { flex: 0 1 auto; max-height: 100%; object-fit: contain; width: auto; max-width: 100%; align-self: center; }
+    .pair figcaption { left: 10px; position: absolute; top: 10px; }
+    .pair figcaption .chip { background: var(--ink); color: var(--ink-text); font-size: 12px; padding: 6px 11px; }
+    .pair figcaption .chip::before { display: none; }
+</style>
+<script src="../_shared/helpers.js"></script>
+<script>
+    function render(data) {
+        const { esc, applyBrand } = window.Showcase;
+        applyBrand(data.brand);
+        document.body.className = 'dots';
+        const images = data.images;
+        let card = '';
+        let tonal = false;
+        if (images.length > 1 && images.every((i) => i.portrait)) {
+            tonal = true;
+            card = `<div class="phones">${images.map((i) => `<div class="phone-frame" style="height:100%"><img src="${i.src}" alt=""></div>`).join('')}</div>`;
+        } else if (images.length > 1) {
+            const rows = images.every((i) => i.width / i.height > 1.3);
+            card = `<div class="pair${rows ? ' rows' : ''}">${images.map((i) => `<figure><img src="${i.src}" alt="">${i.label ? `<figcaption><span class="chip">${esc(i.label)}</span></figcaption>` : ''}</figure>`).join('')}</div>`;
+        } else if (data.image && data.image.portrait) {
+            tonal = true;
+            card = `<div class="phone-frame"><img src="${data.image.src}" alt=""></div>`;
+        } else if (data.image) {
+            const wide = data.image.width / data.image.height > 1.9 || data.options.fit === 'contain';
+            card = `<img class="shot${wide ? ' contain' : ''}" src="${data.image.src}" alt="">`;
+        }
+        document.body.innerHTML = `
+            <div class="top">${data.label ? `<span class="chip">${esc(data.label)}</span>` : '<span></span>'}<span class="module">${esc(data.module.title)}</span></div>
+            <h1 class="balance">${esc(data.title)}</h1>
+            ${data.subtitle ? `<p class="subtitle balance">${esc(data.subtitle)}</p>` : ''}
+            <div class="card surface${tonal ? ' tonal' : ''}">${card}</div>`;
+    }
+</script>
+</head>
+<body></body>
+</html>

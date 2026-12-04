@@ -1,0 +1,14 @@
+{
+    "description": "Text on the left (label chip, title, bullet points), the screenshot on a white card on the right (options.tilt for a slight 3D tilt). Good for READMEs and slides.",
+    "size": {
+        "width": 1280,
+        "height": 720
+    },
+    "kinds": {
+        "shot": "shot.html",
+        "overview": "overview.html"
+    },
+    "options": {
+        "tilt": false
+    }
+}

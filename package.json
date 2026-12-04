@@ -1,0 +1,12 @@
+{
+    "name": "module-showcase",
+    "private": true,
+    "license": "MIT",
+    "description": "Showcase images and PDF guides for Magento modules, made from real screenshots of a test store and the module's docs",
+    "dependencies": {
+        "playwright": "1.65.0",
+        "marked": "15.0.12",
+        "@fontsource-variable/inter": "5.2.5",
+        "pdfjs-dist": "4.10.38"
+    }
+}

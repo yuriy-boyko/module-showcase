@@ -1,0 +1,11 @@
+{
+    "description": "Light page with a faint dot grid, a label chip and a left-aligned headline, the screenshot on a white card that runs off the bottom edge. Overview: headline, three highlight cards and a feature list.",
+    "size": {
+        "width": 960,
+        "height": 704
+    },
+    "kinds": {
+        "shot": "shot.html",
+        "overview": "overview.html"
+    }
+}

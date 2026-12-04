@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+    body { display: grid; grid-template-columns: 450px 1fr; }
+    .text { display: flex; flex-direction: column; justify-content: center; padding: 0 24px 0 72px; }
+    h1 { color: var(--text); font-size: 40px; font-weight: 800; letter-spacing: -.025em; line-height: 1.12; margin-top: 22px; }
+    .subtitle { color: var(--muted); font-size: 19px; line-height: 1.5; margin-top: 16px; }
+    ul { margin-top: 26px; }
+    li { align-items: center; color: var(--text); display: flex; font-size: 18px; font-weight: 500; gap: 14px; line-height: 1.35; margin-top: 14px; }
+    .module { bottom: 44px; color: var(--muted); font-size: 14px; font-weight: 600; left: 72px; position: absolute; }
+    .stage { align-items: center; display: flex; justify-content: center; padding: 56px 64px 56px 24px; perspective: 1800px; }
+    .window { border-radius: 16px; max-height: 100%; overflow: hidden; padding: 12px; width: 100%; }
+    .window img { border: 1px solid var(--line); border-radius: 8px; max-height: 580px; object-fit: cover; object-position: top; width: 100%; }
+    .tilt .window, .tilt .phone-frame { transform: rotateY(-6deg) rotateX(1deg); transform-origin: 30% 50%; }
+    .tonal-panel { align-items: center; background: var(--surface-dim); border-radius: 24px; display: flex; gap: 32px; height: 100%; justify-content: center; width: 100%; }
+    .phone-frame { height: 540px; }
+    .stack { display: flex; flex-direction: column; gap: 18px; width: 100%; }
+    .stack .window img { max-height: 250px; }
+</style>
+<script src="../_shared/helpers.js"></script>
+<script>
+    function render(data) {
+        const { esc, icon, applyBrand } = window.Showcase;
+        applyBrand(data.brand);
+        document.body.className = 'dots';
+        const images = data.images;
+        const win = (i) => `<div class="window surface"><img src="${i.src}" alt=""></div>`;
+        let stage = '';
+        if (images.length && images.every((i) => i.portrait)) {
+            stage = `<div class="tonal-panel">${images.map((i) => `<div class="phone-frame"><img src="${i.src}" alt=""></div>`).join('')}</div>`;
+        } else if (images.length > 1) {
+            stage = `<div class="stack">${images.map(win).join('')}</div>`;
+        } else if (images.length) {
+            stage = win(images[0]);
+        }
+        document.body.innerHTML = `
+            <div class="text">
+                <div><span class="chip">${esc(data.label || data.module.title)}</span></div>
+                <h1 class="balance">${esc(data.title)}</h1>
+                ${data.subtitle ? `<p class="subtitle">${esc(data.subtitle)}</p>` : ''}
+                ${data.bullets.length ? `<ul>${data.bullets.map((b) => `<li><span class="tonal-icon" style="width:30px;height:30px">${icon('check', 17, 2.6)}</span><span>${esc(b)}</span></li>`).join('')}</ul>` : ''}
+            </div>
+            <span class="module">${esc(data.module.title)}</span>
+            <div class="stage${data.options.tilt ? ' tilt' : ''}">${stage}</div>`;
+    }
+</script>
+</head>
+<body></body>
+</html>
