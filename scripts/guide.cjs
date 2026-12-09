@@ -60,7 +60,7 @@ function imageSet(showcase, templateName) {
 function renderSections(showcase, guide, images, template) {
     const composer = common.composer(showcase.moduleDir);
     const version = common.moduleVersion(showcase.moduleDir);
-    const authors = (composer.authors || []).map((a) => a.name).filter(Boolean).join(', ');
+    const authors = guide.authors === false ? '' : (composer.authors || []).map((a) => a.name).filter(Boolean).join(', ');
     const included = {};
     for (const section of guide.sections) {
         if (section.type === 'markdown') included[section.file] = `chapter-${slug(section.title || section.file)}`;
@@ -86,7 +86,11 @@ function renderSections(showcase, guide, images, template) {
             if (!fs.existsSync(file)) {
                 common.fail(`${section.file} not found in ${showcase.moduleDir}`);
             }
-            const body = marked.parse(fs.readFileSync(file, 'utf8'), { gfm: true });
+            // relative images are relative to the Markdown file (as on GitHub); the page's base is the module folder
+            const dir = path.posix.dirname(section.file.split(path.sep).join('/'));
+            const body = marked.parse(fs.readFileSync(file, 'utf8'), { gfm: true })
+                .replace(/(<img[^>]*\ssrc=")(?![a-z][a-z0-9+.-]*:|\/|#)([^"]+)"/gi,
+                    (match, start, src) => `${start}${path.posix.normalize(path.posix.join(dir, src))}"`);
             const replace = Object.fromEntries(Object.entries(section.replace || {})
                 .map(([title, text]) => [title.toLowerCase(), marked.parse(text, { gfm: true })]));
             html.push(`<section class="chapter markdown" id="${included[section.file]}" data-title="${esc(section.title || '')}"
